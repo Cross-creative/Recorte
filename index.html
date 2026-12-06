@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Cortador de Vídeo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234f46e5%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%276%27 cy=%276%27 r=%273%27/%3E%3Ccircle cx=%276%27 cy=%2718%27 r=%273%27/%3E%3Cpath d=%27M20 4 8.1 15.9%27/%3E%3Cpath d=%27m14.5 14.5 5.5 5.5%27/%3E%3Cpath d=%27M8.1 8.1 12 12%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9"/><path d="m14.5 14.5 5.5 5.5"/><path d="M8.1 8.1 12 12"/></svg>
+      <h1 data-i18n="title"></h1>
+    </div>
+    <div class="tools">
+      <button id="langBtn" class="chip" type="button"></button>
+      <button id="themeBtn" class="chip" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="lead" data-i18n="lead"></p>
+
+  <section id="dropzone" class="drop" tabindex="0" role="button">
+    <input id="fileInput" type="file" accept="video/*,.mkv,.mov,.mp4,.webm" hidden>
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+    <strong data-i18n="dropTitle"></strong>
+    <span class="muted" data-i18n="dropHint"></span>
+    <button id="pickBtn" class="btn primary" type="button" data-i18n="pick"></button>
+  </section>
+
+  <main id="editor" hidden>
+    <section class="card">
+      <div class="fileline">
+        <div class="fileinfo"><span id="fileName" class="fname"></span><span id="fileMeta" class="muted"></span></div>
+        <button id="changeBtn" class="btn ghost" type="button" data-i18n="change"></button>
+      </div>
+      <video id="player" controls playsinline preload="metadata"></video>
+      <div id="timeline" class="timeline" role="slider" aria-label="timeline" tabindex="0">
+        <div id="trackSegs"></div>
+        <div id="playhead"></div>
+      </div>
+      <div class="scale"><span>0:00</span><span id="nowLabel"></span><span id="durLabel"></span></div>
+    </section>
+
+    <div id="lockClips">
+      <section class="card">
+        <h2 data-i18n="clipsTitle"></h2>
+        <div class="adder">
+          <div class="field">
+            <label for="addStart" data-i18n="startLabel"></label>
+            <div class="inline">
+              <input id="addStart" class="time" inputmode="decimal" autocomplete="off">
+              <button id="startNow" class="btn small" type="button" data-i18n="now"></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="addEnd" data-i18n="endLabel"></label>
+            <div class="inline">
+              <input id="addEnd" class="time" inputmode="decimal" autocomplete="off">
+              <button id="endNow" class="btn small" type="button" data-i18n="now"></button>
+            </div>
+          </div>
+          <button id="addBtn" class="btn primary" type="button" data-i18n="add"></button>
+        </div>
+        <p id="emptyClips" class="muted" data-i18n="emptyClips"></p>
+        <ul id="clipList" class="rows"></ul>
+      </section>
+    </div>
+
+    <div id="lockSettings">
+      <section class="card">
+        <h2 data-i18n="outTitle"></h2>
+        <div class="grid">
+          <div class="field">
+            <span class="lbl" data-i18n="format"></span>
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="fmt" value="mp4" checked><span data-i18n="fmtMp4"></span></label>
+              <label><input type="radio" name="fmt" value="mp3"><span data-i18n="fmtMp3"></span></label>
+            </div>
+          </div>
+          <div class="field" id="rowQuality">
+            <label for="quality" data-i18n="quality"></label>
+            <select id="quality">
+              <option value="copy" data-i18n="qCopy"></option>
+              <option value="18" data-i18n="qHigh"></option>
+              <option value="23" data-i18n="qMid"></option>
+              <option value="28" data-i18n="qLow"></option>
+            </select>
+          </div>
+          <div class="field" id="rowRes">
+            <label for="resolution" data-i18n="resolution"></label>
+            <select id="resolution">
+              <option value="0" data-i18n="rOrig"></option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </div>
+          <div class="field" id="rowKbps" hidden>
+            <label for="kbps" data-i18n="bitrate"></label>
+            <select id="kbps">
+              <option value="320">320 kbps</option>
+              <option value="256">256 kbps</option>
+              <option value="192" selected>192 kbps</option>
+              <option value="128">128 kbps</option>
+              <option value="96">96 kbps</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input id="merge" type="checkbox"><span data-i18n="merge"></span></label>
+        <p id="modeNote" class="muted note"></p>
+      </section>
+    </div>
+
+    <section class="actions">
+      <button id="runBtn" class="btn primary big" type="button" data-i18n="run"></button>
+      <button id="cancelBtn" class="btn danger big" type="button" data-i18n="cancel" hidden></button>
+    </section>
+
+    <section id="progressWrap" class="card" hidden>
+      <div class="bar"><div id="bar"></div></div>
+      <p id="progressText" class="muted"></p>
+    </section>
+
+    <section id="resultsCard" class="card" hidden>
+      <h2 data-i18n="resultsTitle"></h2>
+      <ul id="results" class="rows"></ul>
+      <button id="downloadAll" class="btn" type="button" data-i18n="downloadAll"></button>
+    </section>
+  </main>
+
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+  <footer class="foot muted" data-i18n="footer"></footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
