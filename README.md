@@ -22,3 +22,5 @@ Depois abra http://localhost:8000
 - O motor é o ffmpeg.wasm em modo single-thread (não precisa de cabeçalhos especiais, funciona no GitHub Pages).
 - Corte rápido copia os fluxos sem reencodar. Qualidade ou resolução diferentes reencodam e são bem mais lentos.
 - O arquivo vendor/core/ffmpeg-core.wasm tem cerca de 31 MB, abaixo do limite de 100 MB do GitHub.
+
+kerum 123
