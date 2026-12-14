@@ -26,7 +26,32 @@ const STR = {
     fit: 'Ajustar',
     play: 'Reproduzir (Espaço)',
     pause: 'Pausar (Espaço)',
-    shortcuts: 'Com a tesoura ativa, clique na linha do tempo onde quer cortar. Com Selecionar, clique num trecho e arraste as bordas para ajustar o começo e o fim, ou digite os tempos. Clique na régua para mover o cursor. Atalhos: Espaço reproduz, C tesoura, V selecionar, S divide no cursor, [ e ] cortam o começo e o fim até o cursor, setas andam 1 s (com Shift, 0,1 s), Del apaga, Ctrl+Z desfaz, Ctrl+roda do mouse aproxima.',
+    heroTitle: 'Corte vídeos e áudios sem sair do navegador',
+    formatsLabel: 'Formatos:',
+    feat1Title: 'Tesoura na linha do tempo',
+    feat1Text: 'Corte, apague, reordene e ajuste as bordas dos trechos.',
+    feat2Title: 'Forma de onda',
+    feat2Text: 'Veja o som e remova os silêncios com um clique.',
+    feat3Title: '100% privado',
+    feat3Text: 'Seus arquivos nunca saem do seu computador.',
+    feat4Title: 'Vários formatos',
+    feat4Text: 'Exporte em MP4, MP3, WAV, M4A, OGG ou FLAC.',
+    dropOverlay: 'Solte para adicionar à linha do tempo',
+    hintShort: 'Atalhos de teclado:',
+    helpBtn: 'Atalhos',
+    helpTitle: 'Atalhos de teclado',
+    close: 'Fechar',
+    kPlay: 'Reproduzir ou pausar',
+    kCut: 'Ferramenta tesoura',
+    kSelect: 'Ferramenta selecionar',
+    kSplit: 'Dividir no cursor',
+    kTrim: 'Cortar o começo ou o fim até o cursor',
+    kStep: 'Andar 1 segundo',
+    kStepFine: 'Andar 0,1 segundo',
+    kDelete: 'Apagar o trecho selecionado',
+    kUndo: 'Desfazer',
+    kZoom: 'Aproximar ou afastar a linha do tempo',
+    kHelp: 'Abrir esta ajuda',
     srcAddAgain: 'Colocar de novo no fim da linha do tempo',
     srcRemove: 'Remover arquivo',
     clipDelete: 'Apagar trecho',
@@ -122,7 +147,32 @@ const STR = {
     fit: 'Fit',
     play: 'Play (Space)',
     pause: 'Pause (Space)',
-    shortcuts: 'With the scissors on, click the timeline where you want to cut. With Select, click a clip and drag its edges to adjust the start and end, or type the times. Click the ruler to move the cursor. Shortcuts: Space plays, C scissors, V select, S splits at the cursor, [ and ] trim the start and end to the cursor, arrows move 1 s (with Shift, 0.1 s), Del deletes, Ctrl+Z undoes, Ctrl+mouse wheel zooms.',
+    heroTitle: 'Cut videos and audio without leaving your browser',
+    formatsLabel: 'Formats:',
+    feat1Title: 'Scissors on the timeline',
+    feat1Text: 'Cut, delete, reorder and fine-tune the edges of your clips.',
+    feat2Title: 'Waveform',
+    feat2Text: 'See the sound and remove silences with one click.',
+    feat3Title: '100% private',
+    feat3Text: 'Your files never leave your computer.',
+    feat4Title: 'Many formats',
+    feat4Text: 'Export as MP4, MP3, WAV, M4A, OGG or FLAC.',
+    dropOverlay: 'Drop to add to the timeline',
+    hintShort: 'Keyboard shortcuts:',
+    helpBtn: 'Shortcuts',
+    helpTitle: 'Keyboard shortcuts',
+    close: 'Close',
+    kPlay: 'Play or pause',
+    kCut: 'Scissors tool',
+    kSelect: 'Select tool',
+    kSplit: 'Split at the cursor',
+    kTrim: 'Trim the start or the end to the cursor',
+    kStep: 'Move 1 second',
+    kStepFine: 'Move 0.1 second',
+    kDelete: 'Delete the selected clip',
+    kUndo: 'Undo',
+    kZoom: 'Zoom the timeline in or out',
+    kHelp: 'Open this help',
     srcAddAgain: 'Add again at the end of the timeline',
     srcRemove: 'Remove file',
     clipDelete: 'Delete clip',
@@ -203,7 +253,12 @@ const el = {
   pickBtn: $('pickBtn'),
   addBtn: $('addBtn'),
   editor: $('editor'),
-  lockAll: $('lockAll'),
+  welcome: $('welcome'),
+  helpBtn: $('helpBtn'),
+  helpDlg: $('helpDlg'),
+  helpClose: $('helpClose'),
+  helpList: $('helpList'),
+  dropOverlay: $('dropOverlay'),
   stage: $('stage'),
   player: $('player'),
   playBtn: $('playBtn'),
@@ -343,21 +398,69 @@ function applyLang(lang) {
   el.langBtn.textContent = lang === 'pt' ? 'EN' : 'PT';
   el.themeBtn.setAttribute('aria-label', t('theme'));
   el.themeBtn.title = t('theme');
+  renderHelp();
   setPlayIcon(pv.playing);
   updateModeUI();
   if (state.sources.length) renderAll();
   renderResult();
 }
 
+const HELP_KEYS = [
+  ['Space', 'kPlay'],
+  ['C', 'kCut'],
+  ['V', 'kSelect'],
+  ['S', 'kSplit'],
+  ['[ / ]', 'kTrim'],
+  ['← / →', 'kStep'],
+  ['Shift + ← / →', 'kStepFine'],
+  ['Del', 'kDelete'],
+  ['Ctrl + Z', 'kUndo'],
+  ['Ctrl + scroll', 'kZoom'],
+  ['?', 'kHelp']
+];
+
+function renderHelp() {
+  const frag = document.createDocumentFragment();
+  HELP_KEYS.forEach(([keys, label]) => {
+    const dt = document.createElement('dt');
+    keys.split(' + ').forEach((k, i) => {
+      if (i) dt.append(' + ');
+      const kbd = document.createElement('kbd');
+      kbd.textContent = k;
+      dt.appendChild(kbd);
+    });
+    const dd = document.createElement('dd');
+    dd.textContent = t(label);
+    frag.append(dt, dd);
+  });
+  el.helpList.replaceChildren(frag);
+}
+
+function toggleHelp() {
+  if (el.helpDlg.open) el.helpDlg.close();
+  else el.helpDlg.showModal();
+}
+
+el.helpBtn.addEventListener('click', toggleHelp);
+el.helpClose.addEventListener('click', () => el.helpDlg.close());
+el.helpDlg.addEventListener('click', (ev) => {
+  if (ev.target === el.helpDlg) el.helpDlg.close();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== '?' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const tag = ev.target.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  ev.preventDefault();
+  toggleHelp();
+});
+
 function effectiveTheme() {
-  const forced = document.documentElement.dataset.theme;
-  if (forced) return forced;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
 function initTheme() {
   const saved = store('theme');
-  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
 }
 
 function toast(msg, ms = 5000) {
@@ -515,7 +618,7 @@ async function computePeaks(src) {
 
 function drawWave(canvas, src, clip, audioOnly) {
   const width = Math.max(1, Math.min(4000, Math.round((clip.end - clip.start) * state.pps)));
-  const h = audioOnly ? 72 : 32;
+  const h = audioOnly ? 100 : 44;
   canvas.width = width;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
@@ -584,7 +687,7 @@ function pushHistory() {
 }
 
 function showEditor(show) {
-  el.dropzone.hidden = show;
+  el.welcome.hidden = show;
   el.editor.hidden = !show;
 }
 
@@ -1439,7 +1542,7 @@ function setProgress(fraction, text) {
 
 function setBusy(busy) {
   state.busy = busy;
-  el.lockAll.inert = busy;
+  document.querySelectorAll('.lockable').forEach((node) => { node.inert = busy; });
   el.runBtn.hidden = busy;
   el.cancelBtn.hidden = !busy;
   if (busy) hideCutGuide();
@@ -1788,15 +1891,37 @@ el.fileInput.addEventListener('change', () => {
   addFiles(files);
 });
 
-['dragenter', 'dragover'].forEach((name) => window.addEventListener(name, (ev) => {
+let dragDepth = 0;
+
+function hasFiles(ev) {
+  return Array.from(ev.dataTransfer?.types || []).includes('Files');
+}
+
+function setDragUI(on) {
+  el.dropzone.classList.toggle('over', on && !el.welcome.hidden);
+  el.dropOverlay.hidden = !(on && el.welcome.hidden && !state.busy);
+}
+
+window.addEventListener('dragenter', (ev) => {
+  if (!hasFiles(ev)) return;
   ev.preventDefault();
-  if (!el.dropzone.hidden) el.dropzone.classList.add('over');
-}));
-['dragleave', 'drop'].forEach((name) => window.addEventListener(name, (ev) => {
+  dragDepth++;
+  setDragUI(true);
+});
+window.addEventListener('dragover', (ev) => {
+  if (!hasFiles(ev)) return;
   ev.preventDefault();
-  el.dropzone.classList.remove('over');
-}));
+});
+window.addEventListener('dragleave', (ev) => {
+  if (!hasFiles(ev)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) setDragUI(false);
+});
 window.addEventListener('drop', (ev) => {
+  if (!hasFiles(ev)) return;
+  ev.preventDefault();
+  dragDepth = 0;
+  setDragUI(false);
   if (state.busy) return;
   addFiles(ev.dataTransfer.files);
 });
