@@ -2,14 +2,14 @@ import { FFmpeg } from './vendor/ffmpeg/index.js';
 
 const STR = {
   pt: {
-    title: 'Cortador de Vídeo',
-    lead: 'Adicione um ou mais vídeos, corte com a tesoura direto na linha do tempo e baixe tudo junto em MP4 ou MP3. Tudo roda no seu navegador e nada é enviado para servidor nenhum.',
-    dropTitle: 'Arraste seus vídeos para cá',
+    title: 'Recorte',
+    lead: 'Adicione vídeos ou áudios, corte com a tesoura direto na linha do tempo, ajuste as bordas dos trechos e baixe tudo junto em MP4, MP3, WAV, M4A, OGG ou FLAC. Tudo roda no seu navegador e nada é enviado para servidor nenhum.',
+    dropTitle: 'Arraste seus vídeos ou áudios para cá',
     dropHint: 'ou escolha arquivos do seu dispositivo',
-    pick: 'Escolher vídeos',
-    addVideos: 'Adicionar vídeos',
-    videosTitle: 'Vídeos',
-    toolSelect: 'Selecionar trechos (V)',
+    pick: 'Escolher arquivos',
+    addVideos: 'Adicionar arquivos',
+    videosTitle: 'Arquivos',
+    toolSelect: 'Selecionar trechos e ajustar bordas (V)',
     toolSelectShort: 'Selecionar',
     toolCut: 'Tesoura (C)',
     toolCutShort: 'Tesoura',
@@ -26,16 +26,35 @@ const STR = {
     fit: 'Ajustar',
     play: 'Reproduzir (Espaço)',
     pause: 'Pausar (Espaço)',
-    shortcuts: 'Com a tesoura ativa, clique na linha do tempo onde quer cortar. Clique na régua de tempo para mover o cursor. Atalhos: Espaço reproduz, C tesoura, V selecionar, S divide no cursor, Del apaga, Ctrl+Z desfaz.',
+    shortcuts: 'Com a tesoura ativa, clique na linha do tempo onde quer cortar. Com Selecionar, clique num trecho e arraste as bordas para ajustar o começo e o fim, ou digite os tempos. Clique na régua para mover o cursor. Atalhos: Espaço reproduz, C tesoura, V selecionar, S divide no cursor, [ e ] cortam o começo e o fim até o cursor, setas andam 1 s (com Shift, 0,1 s), Del apaga, Ctrl+Z desfaz, Ctrl+roda do mouse aproxima.',
     srcAddAgain: 'Colocar de novo no fim da linha do tempo',
-    srcRemove: 'Remover vídeo',
+    srcRemove: 'Remover arquivo',
     clipDelete: 'Apagar trecho',
     summaryOne: '{n} trecho · {d}',
     summaryMany: '{n} trechos · {d}',
+    trimStart: 'Início do trecho',
+    trimEnd: 'Fim do trecho',
+    setStartShort: 'Início no cursor',
+    setEndShort: 'Fim no cursor',
+    setStartTip: 'Começar o trecho no cursor vermelho ([)',
+    setEndTip: 'Terminar o trecho no cursor vermelho (])',
+    trimInvalid: 'Tempo inválido para esse trecho.',
+    noClipAtCursor: 'Não há trecho sob o cursor.',
+    silenceShort: 'Remover silêncios',
+    silenceTip: 'Remove as pausas de silêncio com mais de meio segundo (precisa da forma de onda)',
+    silenceDone: 'Silêncios removidos: {n}.',
+    silenceNone: 'Nenhum silêncio encontrado.',
+    silenceNoWave: 'Ainda não consegui analisar o áudio desses arquivos.',
     outTitle: 'Saída',
     format: 'Formato',
-    fmtMp4: 'Vídeo MP4',
-    fmtMp3: 'Áudio MP3',
+    grpVideo: 'Vídeo',
+    grpAudio: 'Áudio',
+    fmtMp4: 'MP4 (vídeo)',
+    fmtMp3: 'MP3',
+    fmtWav: 'WAV (sem perdas)',
+    fmtM4a: 'M4A (AAC)',
+    fmtOgg: 'OGG (Vorbis)',
+    fmtFlac: 'FLAC (sem perdas)',
     quality: 'Qualidade do vídeo',
     qCopy: 'Original (corte rápido)',
     qHigh: 'Alta',
@@ -44,9 +63,17 @@ const STR = {
     resolution: 'Resolução',
     rOrig: 'Original',
     bitrate: 'Qualidade do áudio',
+    channels: 'Canais',
+    chStereo: 'Estéreo',
+    chMono: 'Mono',
+    volume: 'Volume',
+    fadeIn: 'Fade in (entrada suave)',
+    fadeOut: 'Fade out (saída suave)',
+    fadeOff: 'Sem fade',
     noteCopy: 'Corte rápido: não reencoda, então é quase instantâneo. Cada corte começa no quadro-chave anterior ao ponto escolhido, então o trecho pode começar 1 ou 2 segundos antes. Para corte exato ao quadro, escolha outra qualidade.',
     noteEncode: 'Qualidade ou resolução diferente da original reencoda o vídeo, com corte exato. É bem mais lento, principalmente em vídeos longos.',
-    noteMp3: 'Extrai o áudio de todos os trechos e junta em um único MP3.',
+    noteAudio: 'Extrai o áudio de todos os trechos e junta em um único arquivo, com corte exato.',
+    noteAudioOnly: 'Arquivos de áudio só podem ser exportados em formatos de áudio.',
     noteMixed: 'Os vídeos têm tamanhos diferentes, então para juntar eles serão reencodados (mais lento).',
     run: 'Exportar tudo em um arquivo',
     cancel: 'Cancelar',
@@ -55,29 +82,30 @@ const STR = {
     footer: 'Seus arquivos nunca saem do seu computador. O corte é feito aqui mesmo, no navegador.',
     theme: 'Alternar tema',
     loadingEngine: 'Carregando o motor de vídeo (cerca de 30 MB, só na primeira vez)...',
-    probing: 'Lendo os vídeos...',
+    probing: 'Lendo os arquivos...',
     cutting: 'Processando trecho {i} de {n}...',
     joining: 'Juntando os trechos...',
+    fading: 'Aplicando fades...',
     done: 'Pronto! Seu arquivo está logo abaixo.',
     failed: 'Algo deu errado ao exportar. Tente outro formato ou menos trechos.',
     cancelled: 'Cancelado.',
     needClip: 'Não há nada na linha do tempo para exportar.',
     tooClose: 'Corte muito perto da borda do trecho.',
-    notVideo: 'Esse arquivo não parece ser um vídeo: {name}',
-    cantRead: 'Não consegui ler esse vídeo no navegador: {name}. Tente MP4, WebM ou MOV.',
+    notMedia: 'Esse arquivo não parece ser vídeo nem áudio: {name}',
+    cantRead: 'Não consegui ler esse arquivo no navegador: {name}. Tente MP4, WebM, MP3 ou WAV.',
     bigFile: 'Arquivo grande (acima de 2 GB): o navegador pode travar durante a exportação.',
     reencoded: 'Esses vídeos não puderam ser juntados sem reencodar, então foram reencodados (mais lento).',
-    previewErr: 'Não consegui mostrar a prévia desse vídeo no navegador.'
+    previewErr: 'Não consegui mostrar a prévia desse arquivo no navegador.'
   },
   en: {
-    title: 'Video Cutter',
-    lead: 'Add one or more videos, cut with the scissors right on the timeline and download everything joined as MP4 or MP3. Everything runs in your browser and nothing is sent to any server.',
-    dropTitle: 'Drop your videos here',
+    title: 'Recorte',
+    lead: 'Add videos or audio files, cut with the scissors right on the timeline, fine-tune the clip edges and download everything joined as MP4, MP3, WAV, M4A, OGG or FLAC. Everything runs in your browser and nothing is sent to any server.',
+    dropTitle: 'Drop your videos or audio here',
     dropHint: 'or pick files from your device',
-    pick: 'Choose videos',
-    addVideos: 'Add videos',
-    videosTitle: 'Videos',
-    toolSelect: 'Select clips (V)',
+    pick: 'Choose files',
+    addVideos: 'Add files',
+    videosTitle: 'Files',
+    toolSelect: 'Select clips and adjust edges (V)',
     toolSelectShort: 'Select',
     toolCut: 'Scissors (C)',
     toolCutShort: 'Scissors',
@@ -94,16 +122,35 @@ const STR = {
     fit: 'Fit',
     play: 'Play (Space)',
     pause: 'Pause (Space)',
-    shortcuts: 'With the scissors on, click the timeline where you want to cut. Click the time ruler to move the cursor. Shortcuts: Space plays, C scissors, V select, S splits at the cursor, Del deletes, Ctrl+Z undoes.',
+    shortcuts: 'With the scissors on, click the timeline where you want to cut. With Select, click a clip and drag its edges to adjust the start and end, or type the times. Click the ruler to move the cursor. Shortcuts: Space plays, C scissors, V select, S splits at the cursor, [ and ] trim the start and end to the cursor, arrows move 1 s (with Shift, 0.1 s), Del deletes, Ctrl+Z undoes, Ctrl+mouse wheel zooms.',
     srcAddAgain: 'Add again at the end of the timeline',
-    srcRemove: 'Remove video',
+    srcRemove: 'Remove file',
     clipDelete: 'Delete clip',
     summaryOne: '{n} clip · {d}',
     summaryMany: '{n} clips · {d}',
+    trimStart: 'Clip start',
+    trimEnd: 'Clip end',
+    setStartShort: 'Start at cursor',
+    setEndShort: 'End at cursor',
+    setStartTip: 'Start the clip at the red cursor ([)',
+    setEndTip: 'End the clip at the red cursor (])',
+    trimInvalid: 'Invalid time for this clip.',
+    noClipAtCursor: 'There is no clip under the cursor.',
+    silenceShort: 'Remove silences',
+    silenceTip: 'Removes silent gaps longer than half a second (needs the waveform)',
+    silenceDone: 'Silences removed: {n}.',
+    silenceNone: 'No silence found.',
+    silenceNoWave: 'I could not analyze the audio of these files yet.',
     outTitle: 'Output',
     format: 'Format',
-    fmtMp4: 'MP4 video',
-    fmtMp3: 'MP3 audio',
+    grpVideo: 'Video',
+    grpAudio: 'Audio',
+    fmtMp4: 'MP4 (video)',
+    fmtMp3: 'MP3',
+    fmtWav: 'WAV (lossless)',
+    fmtM4a: 'M4A (AAC)',
+    fmtOgg: 'OGG (Vorbis)',
+    fmtFlac: 'FLAC (lossless)',
     quality: 'Video quality',
     qCopy: 'Original (fast cut)',
     qHigh: 'High',
@@ -112,9 +159,17 @@ const STR = {
     resolution: 'Resolution',
     rOrig: 'Original',
     bitrate: 'Audio quality',
+    channels: 'Channels',
+    chStereo: 'Stereo',
+    chMono: 'Mono',
+    volume: 'Volume',
+    fadeIn: 'Fade in',
+    fadeOut: 'Fade out',
+    fadeOff: 'No fade',
     noteCopy: 'Fast cut: no re-encoding, so it is almost instant. Each cut starts at the keyframe before the chosen point, so a clip may start 1 or 2 seconds earlier. For frame-exact cuts, pick another quality.',
     noteEncode: 'A quality or resolution different from the original re-encodes the video, with exact cuts. It is much slower, especially for long videos.',
-    noteMp3: 'Extracts the audio from all clips and joins it into a single MP3.',
+    noteAudio: 'Extracts the audio from all clips and joins it into a single file, with exact cuts.',
+    noteAudioOnly: 'Audio files can only be exported in audio formats.',
     noteMixed: 'The videos have different sizes, so to join them they will be re-encoded (slower).',
     run: 'Export everything as one file',
     cancel: 'Cancel',
@@ -123,19 +178,20 @@ const STR = {
     footer: 'Your files never leave your computer. Cutting happens right here in the browser.',
     theme: 'Toggle theme',
     loadingEngine: 'Loading the video engine (about 30 MB, first time only)...',
-    probing: 'Reading the videos...',
+    probing: 'Reading the files...',
     cutting: 'Processing clip {i} of {n}...',
     joining: 'Joining clips...',
+    fading: 'Applying fades...',
     done: 'Done! Your file is right below.',
     failed: 'Something went wrong while exporting. Try another format or fewer clips.',
     cancelled: 'Cancelled.',
     needClip: 'There is nothing on the timeline to export.',
     tooClose: 'Cut is too close to the edge of the clip.',
-    notVideo: 'This file does not look like a video: {name}',
-    cantRead: 'I could not read this video in the browser: {name}. Try MP4, WebM or MOV.',
+    notMedia: 'This file does not look like a video or audio file: {name}',
+    cantRead: 'I could not read this file in the browser: {name}. Try MP4, WebM, MP3 or WAV.',
     bigFile: 'Large file (over 2 GB): the browser may freeze while exporting.',
     reencoded: 'These videos could not be joined without re-encoding, so they were re-encoded (slower).',
-    previewErr: 'I could not show a preview of this video in the browser.'
+    previewErr: 'I could not show a preview of this file in the browser.'
   }
 };
 
@@ -148,6 +204,7 @@ const el = {
   addBtn: $('addBtn'),
   editor: $('editor'),
   lockAll: $('lockAll'),
+  stage: $('stage'),
   player: $('player'),
   playBtn: $('playBtn'),
   timeLabel: $('timeLabel'),
@@ -162,6 +219,12 @@ const el = {
   moveLeft: $('moveLeft'),
   moveRight: $('moveRight'),
   undoBtn: $('undoBtn'),
+  silenceBtn: $('silenceBtn'),
+  trimBar: $('trimBar'),
+  trimStart: $('trimStart'),
+  trimEnd: $('trimEnd'),
+  setStart: $('setStart'),
+  setEnd: $('setEnd'),
   tlScroll: $('tlScroll'),
   tlInner: $('tlInner'),
   ruler: $('ruler'),
@@ -171,7 +234,16 @@ const el = {
   phHead: $('phHead'),
   scissors: $('scissors'),
   srcList: $('srcList'),
+  fmt: $('fmt'),
   quality: $('quality'),
+  channels: $('channels'),
+  volume: $('volume'),
+  fadeIn: $('fadeIn'),
+  fadeOut: $('fadeOut'),
+  rowChannels: $('rowChannels'),
+  rowVolume: $('rowVolume'),
+  rowFadeIn: $('rowFadeIn'),
+  rowFadeOut: $('rowFadeOut'),
   resolution: $('resolution'),
   kbps: $('kbps'),
   rowQuality: $('rowQuality'),
@@ -195,6 +267,11 @@ const el = {
 };
 
 const MIN_PIECE = 0.1;
+const PEAK_RATE = 100;
+const SILENCE_LEVEL = 0.01;
+const SILENCE_MIN = 0.5;
+const SILENCE_PAD = 0.12;
+const MIME = { mp4: 'video/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', flac: 'audio/flac' };
 const CORE_CDN = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/';
 
 const state = {
@@ -219,6 +296,9 @@ const state = {
   segDone: 0,
   segTotal: 1
 };
+
+let trim = null;
+let lastTrimAt = 0;
 
 const pv = { srcId: null, clipId: null, playing: false, token: 0, busy: false, raf: 0 };
 
@@ -256,6 +336,9 @@ function applyLang(lang) {
     const text = t(node.dataset.i18nTitle);
     node.title = text;
     node.setAttribute('aria-label', text);
+  });
+  document.querySelectorAll('[data-i18n-label]').forEach((node) => {
+    node.label = t(node.dataset.i18nLabel);
   });
   el.langBtn.textContent = lang === 'pt' ? 'EN' : 'PT';
   el.themeBtn.setAttribute('aria-label', t('theme'));
@@ -360,9 +443,12 @@ function waitFor(target, okEvent, ms = 8000) {
   });
 }
 
-function looksLikeVideo(file) {
-  if (file.type && file.type.startsWith('video/')) return true;
-  return /\.(mp4|m4v|mov|webm|mkv|avi|ogv|3gp)$/i.test(file.name);
+function mediaKind(file) {
+  if (file.type && file.type.startsWith('video/')) return 'video';
+  if (file.type && file.type.startsWith('audio/')) return 'audio';
+  if (/\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|wma|aiff|aif|mka|weba)$/i.test(file.name)) return 'audio';
+  if (/\.(mp4|m4v|mov|webm|mkv|avi|ogv|3gp)$/i.test(file.name)) return 'video';
+  return null;
 }
 
 function inputNameFor(file) {
@@ -371,23 +457,81 @@ function inputNameFor(file) {
 }
 
 function safeName(name) {
-  return name.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || 'video';
+  return name.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || 'recorte';
 }
 
 function baseOf(name) {
   return safeName(name.replace(/\.[^.]+$/, ''));
 }
 
-async function readMeta(url) {
-  const v = document.createElement('video');
+async function readMeta(url, kind) {
+  const v = document.createElement(kind === 'audio' ? 'audio' : 'video');
   v.muted = true;
   v.preload = 'auto';
-  v.playsInline = true;
+  if (kind !== 'audio') v.playsInline = true;
   const p = waitFor(v, 'loadedmetadata', 20000);
   v.src = url;
   await p;
-  if (!Number.isFinite(v.duration) || v.duration <= 0 || !v.videoWidth) throw new Error('bad media');
+  if (!Number.isFinite(v.duration) || v.duration <= 0) throw new Error('bad media');
+  if (kind !== 'audio' && !v.videoWidth) throw new Error('bad media');
   return v;
+}
+
+async function computePeaks(src) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Ctx || src.duration > 7200 || src.file.size > 800 * 1048576) return;
+  try {
+    const raw = await src.file.arrayBuffer();
+    if (src.removed) return;
+    const ctx = new Ctx(1, 8000, 8000);
+    const audio = await ctx.decodeAudioData(raw);
+    if (src.removed) return;
+    const bucket = Math.max(1, Math.floor(audio.sampleRate / PEAK_RATE));
+    const n = Math.ceil(audio.length / bucket);
+    const peaks = new Float32Array(n);
+    for (let ch = 0; ch < audio.numberOfChannels; ch++) {
+      const data = audio.getChannelData(ch);
+      for (let i = 0; i < n; i++) {
+        const from = i * bucket;
+        const to = Math.min(data.length, from + bucket);
+        let m = peaks[i];
+        for (let k = from; k < to; k++) {
+          const a = data[k] < 0 ? -data[k] : data[k];
+          if (a > m) m = a;
+        }
+        peaks[i] = m;
+      }
+    }
+    let top = 0;
+    for (let i = 0; i < n; i++) if (peaks[i] > top) top = peaks[i];
+    src.peaks = peaks;
+    src.peakRate = audio.sampleRate / bucket;
+    src.peakTop = top;
+    scheduleTrackRender();
+  } catch {
+    src.peaks = null;
+  }
+}
+
+function drawWave(canvas, src, clip, audioOnly) {
+  const width = Math.max(1, Math.min(4000, Math.round((clip.end - clip.start) * state.pps)));
+  const h = audioOnly ? 72 : 32;
+  canvas.width = width;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const gain = clamp(0.95 / Math.max(src.peakTop, 0.01), 1, 4);
+  const per = ((clip.end - clip.start) * src.peakRate) / width;
+  const base = clip.start * src.peakRate;
+  const peaks = src.peaks;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  for (let x = 0; x < width; x++) {
+    const i0 = Math.floor(base + x * per);
+    const i1 = Math.min(peaks.length, Math.max(i0 + 1, Math.floor(base + (x + 1) * per)));
+    let m = 0;
+    for (let i = i0; i < i1; i++) if (peaks[i] > m) m = peaks[i];
+    const amp = Math.min(1, Math.pow(m * gain, 0.75)) * (h / 2 - 1);
+    ctx.fillRect(x, h / 2 - amp, 1, Math.max(1, amp * 2));
+  }
 }
 
 function scheduleTrackRender() {
@@ -450,14 +594,15 @@ async function addFiles(list) {
   const wasEmpty = state.clips.length === 0;
   let added = 0;
   for (const file of files) {
-    if (!looksLikeVideo(file)) {
-      toast(t('notVideo', { name: file.name }));
+    const kind = mediaKind(file);
+    if (!kind) {
+      toast(t('notMedia', { name: file.name }));
       continue;
     }
     const url = URL.createObjectURL(file);
     let v;
     try {
-      v = await readMeta(url);
+      v = await readMeta(url, kind);
     } catch {
       URL.revokeObjectURL(url);
       toast(t('cantRead', { name: file.name }), 8000);
@@ -470,10 +615,14 @@ async function addFiles(list) {
       name: file.name,
       url,
       duration: v.duration,
-      width: v.videoWidth,
-      height: v.videoHeight,
+      audio: kind === 'audio',
+      width: kind === 'audio' ? 0 : v.videoWidth,
+      height: kind === 'audio' ? 0 : v.videoHeight,
       thumbs: [],
-      tileW: clamp(Math.round(56 * (v.videoWidth / v.videoHeight)), 40, 140),
+      peaks: null,
+      peakRate: PEAK_RATE,
+      peakTop: 0,
+      tileW: kind === 'audio' ? 60 : clamp(Math.round(56 * (v.videoWidth / v.videoHeight)), 40, 140),
       color: srcColor(id),
       mountName: inputNameFor(file),
       mounted: 0,
@@ -485,7 +634,13 @@ async function addFiles(list) {
     state.clips.push({ id: state.nextClip++, srcId: id, start: 0, end: v.duration });
     added++;
     if (file.size > 2 * 1073741824) toast(t('bigFile'), 8000);
-    makeThumbs(src, v);
+    if (src.audio) {
+      v.removeAttribute('src');
+      v.load();
+    } else {
+      makeThumbs(src, v);
+    }
+    computePeaks(src);
   }
   if (!added) return;
   showEditor(true);
@@ -498,6 +653,7 @@ function removeSource(id) {
   if (!src) return;
   pause();
   src.removed = true;
+  src.peaks = null;
   state.history = [];
   state.clips = state.clips.filter((c) => c.srcId !== id);
   state.sources = state.sources.filter((s) => s.id !== id);
@@ -509,6 +665,7 @@ function removeSource(id) {
     pv.clipId = null;
     el.player.removeAttribute('src');
     el.player.load();
+    el.stage.classList.remove('audio');
   }
   URL.revokeObjectURL(src.url);
   if (!state.sources.length) {
@@ -609,11 +766,176 @@ function updateButtons() {
   el.moveRight.disabled = idx < 0 || idx >= state.clips.length - 1;
   el.undoBtn.disabled = !state.history.length;
   el.splitBtn.disabled = !state.clips.length;
+  el.silenceBtn.disabled = !state.clips.length;
   el.runBtn.disabled = !state.clips.length;
+  updateTrimBar();
 }
 
+function updateTrimBar() {
+  const c = state.clips.find((x) => x.id === state.selected);
+  el.trimBar.hidden = !c;
+  if (!c) return;
+  if (document.activeElement !== el.trimStart) el.trimStart.value = fmtCs(c.start);
+  if (document.activeElement !== el.trimEnd) el.trimEnd.value = fmtCs(c.end);
+}
+
+function parseTime(str) {
+  const text = str.trim().replace(',', '.');
+  if (!text) return null;
+  const parts = text.split(':');
+  if (parts.length > 3) return null;
+  let total = 0;
+  for (const p of parts) {
+    if (!/^\d+(\.\d+)?$/.test(p)) return null;
+    total = total * 60 + parseFloat(p);
+  }
+  return total;
+}
+
+function commitTrimInput(side) {
+  const c = state.clips.find((x) => x.id === state.selected);
+  if (!c) return;
+  const src = srcById(c.srcId);
+  const input = side === 'start' ? el.trimStart : el.trimEnd;
+  const v = parseTime(input.value);
+  const ok = v !== null && (side === 'start'
+    ? v >= 0 && v <= c.end - MIN_PIECE
+    : v >= c.start + MIN_PIECE && v <= src.duration + 0.001);
+  if (!ok) {
+    toast(t('trimInvalid'));
+    input.value = fmtCs(side === 'start' ? c.start : c.end);
+    return;
+  }
+  pushHistory();
+  if (side === 'start') c.start = v;
+  else c.end = Math.min(v, src.duration);
+  input.value = fmtCs(side === 'start' ? c.start : c.end);
+  afterEdit();
+}
+
+function trimToCursor(side) {
+  const L = layout();
+  if (!L.items.length) return;
+  let it = L.items.find((i) => i.clip.id === state.selected);
+  if (!it || state.T < it.t0 || state.T > it.t1) it = L.items[itemAt(L, state.T)];
+  if (!it) return toast(t('noClipAtCursor'));
+  const c = it.clip;
+  const at = c.start + clamp(state.T - it.t0, 0, it.d);
+  const okStart = side === 'start' && at <= c.end - MIN_PIECE;
+  const okEnd = side === 'end' && at >= c.start + MIN_PIECE;
+  if (!okStart && !okEnd) return toast(t('tooClose'));
+  pushHistory();
+  if (side === 'start') c.start = at;
+  else c.end = at;
+  state.selected = c.id;
+  const next = layout().items.find((i) => i.clip.id === c.id);
+  state.T = side === 'start' ? next.t0 : Math.max(next.t0, next.t1 - 0.05);
+  afterEdit();
+}
+
+function removeSilences() {
+  const next = [];
+  let removed = 0;
+  let analyzed = 0;
+  for (const clip of state.clips) {
+    const src = srcById(clip.srcId);
+    if (!src || !src.peaks) {
+      next.push(clip);
+      continue;
+    }
+    analyzed++;
+    const rate = src.peakRate;
+    const i0 = Math.floor(clip.start * rate);
+    const i1 = Math.min(src.peaks.length, Math.ceil(clip.end * rate));
+    const minRun = Math.ceil(SILENCE_MIN * rate);
+    const gaps = [];
+    let runStart = -1;
+    for (let i = i0; i <= i1; i++) {
+      const quiet = i < i1 && src.peaks[i] < SILENCE_LEVEL;
+      if (quiet && runStart < 0) runStart = i;
+      if (!quiet && runStart >= 0) {
+        if (i - runStart >= minRun) {
+          const a = Math.max(clip.start, runStart / rate + SILENCE_PAD);
+          const b = Math.min(clip.end, i / rate - SILENCE_PAD);
+          if (b - a >= 0.2) gaps.push([a, b]);
+        }
+        runStart = -1;
+      }
+    }
+    if (!gaps.length) {
+      next.push(clip);
+      continue;
+    }
+    removed += gaps.length;
+    let cursor = clip.start;
+    let first = true;
+    const push = (a, b) => {
+      if (b - a < MIN_PIECE) return;
+      next.push({ id: first ? clip.id : state.nextClip++, srcId: clip.srcId, start: a, end: b });
+      first = false;
+    };
+    for (const [a, b] of gaps) {
+      push(cursor, a);
+      cursor = b;
+    }
+    push(cursor, clip.end);
+  }
+  if (!analyzed) return toast(t('silenceNoWave'));
+  if (!removed) return toast(t('silenceNone'));
+  pushHistory();
+  state.clips = next;
+  state.selected = null;
+  afterEdit();
+  toast(t('silenceDone', { n: removed }));
+}
+
+function startTrim(ev, id, side) {
+  if (state.busy || state.tool !== 'select') return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const c = state.clips.find((x) => x.id === id);
+  if (!c) return;
+  pause();
+  state.selected = id;
+  trim = { id, side, x0: ev.clientX, start: c.start, end: c.end, pps: state.pps, pushed: false };
+  updateButtons();
+}
+
+function moveTrim(ev) {
+  if (!trim) return;
+  const c = state.clips.find((x) => x.id === trim.id);
+  const src = c && srcById(c.srcId);
+  if (!c || !src) return;
+  const px = ev.clientX - trim.x0;
+  if (!trim.pushed) {
+    if (Math.abs(px) < 3) return;
+    pushHistory();
+    trim.pushed = true;
+  }
+  const dx = px / trim.pps;
+  if (trim.side === 'l') c.start = clamp(trim.start + dx, 0, c.end - MIN_PIECE);
+  else c.end = clamp(trim.end + dx, c.start + MIN_PIECE, src.duration);
+  renderAll();
+  const it = layout().items.find((i) => i.clip.id === c.id);
+  if (it) scrubTo(trim.side === 'l' ? it.t0 : Math.max(it.t0, it.t1 - 0.05));
+}
+
+function endTrim() {
+  if (!trim) return;
+  const moved = trim.pushed;
+  trim = null;
+  if (moved) {
+    lastTrimAt = Date.now();
+    afterEdit();
+  }
+}
+
+window.addEventListener('pointermove', moveTrim);
+window.addEventListener('pointerup', endTrim);
+window.addEventListener('pointercancel', endTrim);
+
 function applyFit(total) {
-  if (!state.fit) return;
+  if (!state.fit || trim) return;
   const avail = Math.max(200, el.tlScroll.clientWidth - 40);
   state.pps = clamp(avail / Math.max(total, 1), 0.05, 400);
 }
@@ -661,28 +983,37 @@ function renderTrack(L = layout()) {
     if (!src) return;
     const width = Math.max(2, it.d * state.pps);
     const div = document.createElement('div');
-    div.className = `clip${state.selected === it.clip.id ? ' sel' : ''}`;
+    div.className = `clip${state.selected === it.clip.id ? ' sel' : ''}${src.audio ? ' audio' : ''}`;
     div.dataset.id = it.clip.id;
     div.style.left = `${it.t0 * state.pps}px`;
     div.style.width = `${width}px`;
     div.style.setProperty('--c', src.color);
     div.title = `${src.name} · ${fmtCs(it.clip.start)} - ${fmtCs(it.clip.end)}`;
 
-    const tiles = document.createElement('div');
-    tiles.className = 'tiles';
-    const tileW = Math.max(src.tileW, width / 60);
-    const n = Math.ceil(width / tileW);
-    for (let k = 0; k < n; k++) {
-      const tm = it.clip.start + Math.min(((k + 0.5) * tileW) / state.pps, it.d - 0.001);
-      const idx = clamp(Math.floor((tm / src.duration) * src.thumbs.length), 0, Math.max(0, src.thumbs.length - 1));
-      const url = src.thumbs.length ? thumbFor(src, idx) : null;
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      tile.style.width = `${tileW}px`;
-      if (url) tile.style.backgroundImage = `url(${url})`;
-      tiles.appendChild(tile);
+    if (!src.audio) {
+      const tiles = document.createElement('div');
+      tiles.className = 'tiles';
+      const tileW = Math.max(src.tileW, width / 60);
+      const n = Math.ceil(width / tileW);
+      for (let k = 0; k < n; k++) {
+        const tm = it.clip.start + Math.min(((k + 0.5) * tileW) / state.pps, it.d - 0.001);
+        const idx = clamp(Math.floor((tm / src.duration) * src.thumbs.length), 0, Math.max(0, src.thumbs.length - 1));
+        const url = src.thumbs.length ? thumbFor(src, idx) : null;
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.style.width = `${tileW}px`;
+        if (url) tile.style.backgroundImage = `url(${url})`;
+        tiles.appendChild(tile);
+      }
+      div.appendChild(tiles);
     }
-    div.appendChild(tiles);
+
+    if (src.peaks) {
+      const wave = document.createElement('canvas');
+      wave.className = 'wave';
+      drawWave(wave, src, it.clip, src.audio);
+      div.appendChild(wave);
+    }
 
     const label = document.createElement('div');
     label.className = 'label';
@@ -701,6 +1032,14 @@ function renderTrack(L = layout()) {
         deleteClip(it.clip.id);
       });
       div.appendChild(x);
+    }
+    if (width >= 28) {
+      ['l', 'r'].forEach((side) => {
+        const handle = document.createElement('div');
+        handle.className = `handle ${side}`;
+        handle.addEventListener('pointerdown', (ev) => startTrim(ev, it.clip.id, side));
+        div.appendChild(handle);
+      });
     }
     frag.appendChild(div);
   });
@@ -724,7 +1063,9 @@ function renderLibrary() {
     name.title = s.name;
     const meta = document.createElement('span');
     meta.className = 'rsize';
-    meta.textContent = `${fmtShort(s.duration)} · ${s.width}x${s.height} · ${fmtSize(s.file.size)}`;
+    meta.textContent = s.audio
+      ? `${fmtShort(s.duration)} · ${fmtSize(s.file.size)}`
+      : `${fmtShort(s.duration)} · ${s.width}x${s.height} · ${fmtSize(s.file.size)}`;
     const again = document.createElement('button');
     again.type = 'button';
     again.className = 'icon-btn';
@@ -769,6 +1110,7 @@ async function loadSource(id) {
   const s = srcById(id);
   if (!s) throw new Error('missing source');
   pv.srcId = id;
+  el.stage.classList.toggle('audio', s.audio);
   const p = waitFor(el.player, 'loadedmetadata', 20000);
   el.player.src = s.url;
   await p;
@@ -927,7 +1269,7 @@ el.track.addEventListener('pointermove', moveCutGuide);
 el.track.addEventListener('pointerenter', moveCutGuide);
 el.track.addEventListener('pointerleave', hideCutGuide);
 el.track.addEventListener('click', (ev) => {
-  if (state.busy) return;
+  if (state.busy || Date.now() - lastTrimAt < 80 || ev.target.closest('.handle')) return;
   const T = xInTimeline(ev) / state.pps;
   if (state.tool === 'cut') {
     cutAt(T);
@@ -964,6 +1306,22 @@ el.moveRight.addEventListener('click', () => {
   if (state.selected) moveClip(state.selected, 1);
 });
 el.undoBtn.addEventListener('click', undo);
+el.silenceBtn.addEventListener('click', removeSilences);
+el.setStart.addEventListener('click', () => trimToCursor('start'));
+el.setEnd.addEventListener('click', () => trimToCursor('end'));
+el.trimStart.addEventListener('change', () => commitTrimInput('start'));
+el.trimEnd.addEventListener('change', () => commitTrimInput('end'));
+
+el.tlScroll.addEventListener('wheel', (ev) => {
+  if (!ev.ctrlKey && !ev.metaKey) return;
+  ev.preventDefault();
+  const px = ev.clientX - el.tlScroll.getBoundingClientRect().left;
+  const at = (el.tlScroll.scrollLeft + px) / state.pps;
+  state.fit = false;
+  state.pps = clamp(state.pps * (ev.deltaY < 0 ? 1.25 : 0.8), 0.05, 800);
+  renderTimeline();
+  el.tlScroll.scrollLeft = Math.max(0, at * state.pps - px);
+}, { passive: false });
 
 function zoom(factor) {
   const oldPps = state.pps;
@@ -1011,24 +1369,35 @@ document.addEventListener('keydown', (ev) => {
       ev.preventDefault();
       deleteClip(state.selected);
     }
+  } else if (k === '[') {
+    trimToCursor('start');
+  } else if (k === ']') {
+    trimToCursor('end');
   } else if (k === 'arrowleft' || k === 'arrowright') {
     ev.preventDefault();
     pause();
-    seekTo(state.T + (k === 'arrowleft' ? -1 : 1));
+    const step = ev.shiftKey ? 0.1 : 1;
+    seekTo(state.T + (k === 'arrowleft' ? -step : step));
   }
 });
 
 function settings() {
-  const kind = document.querySelector('input[name="fmt"]:checked').value;
+  const kind = el.fmt.value;
+  const isVideo = kind === 'mp4';
   const q = el.quality.value;
   const copy = q === 'copy';
   return {
     kind,
     ext: kind,
-    copy: kind === 'mp4' && copy,
+    isVideo,
+    copy: isVideo && copy,
     crf: copy ? 23 : parseInt(q, 10),
     height: copy ? 0 : parseInt(el.resolution.value, 10),
-    kbps: parseInt(el.kbps.value, 10)
+    kbps: parseInt(el.kbps.value, 10),
+    channels: parseInt(el.channels.value, 10),
+    volume: parseFloat(el.volume.value),
+    fadeIn: parseFloat(el.fadeIn.value),
+    fadeOut: parseFloat(el.fadeOut.value)
   };
 }
 
@@ -1038,14 +1407,23 @@ function usedSources() {
 }
 
 function updateModeUI() {
+  const audioOnly = usedSources().some((s) => s.audio);
+  el.fmt.querySelector('option[value="mp4"]').disabled = audioOnly;
+  if (audioOnly && el.fmt.value === 'mp4') el.fmt.value = 'mp3';
   const cfg = settings();
-  const mp3 = cfg.kind === 'mp3';
-  el.rowQuality.hidden = mp3;
-  el.rowRes.hidden = mp3;
-  el.rowKbps.hidden = !mp3;
+  const out = !cfg.isVideo;
+  const lossless = cfg.kind === 'wav' || cfg.kind === 'flac';
+  el.rowQuality.hidden = out;
+  el.rowRes.hidden = out;
+  el.rowKbps.hidden = !out || lossless;
+  el.rowChannels.hidden = !out;
+  el.rowVolume.hidden = !out;
+  el.rowFadeIn.hidden = !out;
+  el.rowFadeOut.hidden = !out;
   el.resolution.disabled = cfg.copy;
   if (cfg.copy) el.resolution.value = '0';
-  let note = mp3 ? t('noteMp3') : cfg.copy ? t('noteCopy') : t('noteEncode');
+  let note = out ? t('noteAudio') : cfg.copy ? t('noteCopy') : t('noteEncode');
+  if (audioOnly) note = `${note} ${t('noteAudioOnly')}`;
   if (cfg.copy) {
     const sizes = new Set(usedSources().map((s) => `${s.width}x${s.height}`));
     if (sizes.size > 1) note = `${note} ${t('noteMixed')}`;
@@ -1085,7 +1463,7 @@ function renderResult() {
   el.resSize.textContent = fmtSize(r.size);
   el.resDownload.href = r.url;
   el.resDownload.download = r.name;
-  const media = r.kind === 'mp3' ? el.resAudio : el.resVideo;
+  const media = r.kind === 'mp4' ? el.resVideo : el.resAudio;
   media.src = r.url;
   media.hidden = false;
 }
@@ -1204,17 +1582,45 @@ function targetDims(used, cfg) {
   return { W, H };
 }
 
+function audioCodecArgs(cfg) {
+  if (cfg.kind === 'wav') return ['-c:a', 'pcm_s16le'];
+  if (cfg.kind === 'flac') return ['-c:a', 'flac'];
+  if (cfg.kind === 'm4a') return ['-c:a', 'aac', '-b:a', `${cfg.kbps}k`];
+  if (cfg.kind === 'ogg') return ['-c:a', 'libvorbis', '-b:a', `${cfg.kbps}k`];
+  return ['-c:a', 'libmp3lame', '-b:a', `${cfg.kbps}k`];
+}
+
+async function applyFades(name, cfg, total) {
+  if (cfg.isVideo || (!cfg.fadeIn && !cfg.fadeOut)) return name;
+  const filters = [];
+  if (cfg.fadeIn > 0) filters.push(`afade=t=in:st=0:d=${Math.min(cfg.fadeIn, total).toFixed(3)}`);
+  if (cfg.fadeOut > 0) {
+    const d = Math.min(cfg.fadeOut, total);
+    filters.push(`afade=t=out:st=${Math.max(0, total - d).toFixed(3)}:d=${d.toFixed(3)}`);
+  }
+  const out = `faded.${cfg.ext}`;
+  const args = ['-y', '-i', name, '-af', filters.join(','), '-ar', '44100', '-ac', String(cfg.channels), ...audioCodecArgs(cfg)];
+  if (cfg.kind === 'm4a') args.push('-movflags', '+faststart');
+  args.push(out);
+  setProgress(0.98, t('fading'));
+  const code = await state.ffmpeg.exec(args);
+  if (code !== 0) throw new Error(`ffmpeg fade exit ${code}`);
+  await removeFile(name);
+  return out;
+}
+
 function segmentArgs(seg, i, mode, cfg, plan) {
   const s = srcById(seg.srcId);
   const dur = seg.end - seg.start;
   const out = `part${i}.${cfg.ext}`;
   const base = ['-y'];
-  if (mode === 'mp3') {
+  if (mode === 'audio') {
     if (s.info.hasAudio) base.push('-ss', seg.start.toFixed(3), '-i', srcPath(s));
     else base.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo');
     base.push('-t', dur.toFixed(3));
     if (s.info.hasAudio) base.push('-vn', '-map', '0:a:0');
-    base.push('-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', `${cfg.kbps}k`, out);
+    if (cfg.volume !== 1) base.push('-af', `volume=${cfg.volume}`);
+    base.push('-ar', '44100', '-ac', String(cfg.channels), ...audioCodecArgs(cfg), out);
     return { args: base, out };
   }
   base.push('-ss', seg.start.toFixed(3), '-i', srcPath(s));
@@ -1246,6 +1652,7 @@ async function assemble(segments, mode, cfg, used) {
   const parts = [];
   let done = 0;
   const final = `final.${cfg.ext}`;
+  let result = final;
   let currentDur = 0;
   const onLog = ({ message }) => {
     const tm = logTime(message);
@@ -1270,17 +1677,19 @@ async function assemble(segments, mode, cfg, used) {
       const list = parts.map((p) => `file '${p}'`).join('\n');
       await ff.writeFile('list.txt', new TextEncoder().encode(list));
       const args = ['-y', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy'];
-      if (cfg.kind === 'mp4') args.push('-movflags', '+faststart');
+      if (cfg.kind === 'mp4' || cfg.kind === 'm4a') args.push('-movflags', '+faststart');
       args.push(final);
       const code = await ff.exec(args);
       if (code !== 0) throw new Error(`ffmpeg concat exit ${code}`);
     }
+    ff.off('log', onLog);
+    result = await applyFades(final, cfg, total);
   } finally {
     ff.off('log', onLog);
     for (const p of parts) await removeFile(p);
     await removeFile('list.txt');
   }
-  return final;
+  return result;
 }
 
 async function run() {
@@ -1291,6 +1700,7 @@ async function run() {
   const cfg = settings();
   const segments = mergeContiguous(L.items);
   const used = usedSources();
+  if (cfg.isVideo && used.some((s) => s.audio)) return toast(t('noteAudioOnly'));
   const notes = { fallback: false };
   state.cancelled = false;
   clearResult();
@@ -1303,8 +1713,8 @@ async function run() {
       await probeSource(s);
     }
     let final = null;
-    if (cfg.kind === 'mp3') {
-      final = await assemble(segments, 'mp3', cfg, used);
+    if (!cfg.isVideo) {
+      final = await assemble(segments, 'audio', cfg, used);
     } else {
       if (cfg.copy && new Set(used.map(copyKey)).size === 1) {
         try {
@@ -1321,8 +1731,8 @@ async function run() {
     }
     const data = await state.ffmpeg.readFile(final);
     await removeFile(final);
-    const blob = new Blob([data], { type: cfg.kind === 'mp3' ? 'audio/mpeg' : 'video/mp4' });
-    const base = used.length === 1 ? baseOf(used[0].name) : 'videos';
+    const blob = new Blob([data], { type: MIME[cfg.kind] });
+    const base = used.length === 1 ? baseOf(used[0].name) : 'recorte';
     state.result = { name: `${base}_cut.${cfg.ext}`, url: URL.createObjectURL(blob), size: blob.size, kind: cfg.kind };
     setProgress(1, t('done'));
     renderResult();
@@ -1391,7 +1801,7 @@ window.addEventListener('drop', (ev) => {
   addFiles(ev.dataTransfer.files);
 });
 
-document.querySelectorAll('input[name="fmt"]').forEach((r) => r.addEventListener('change', updateModeUI));
+el.fmt.addEventListener('change', updateModeUI);
 el.quality.addEventListener('change', updateModeUI);
 el.runBtn.addEventListener('click', run);
 el.cancelBtn.addEventListener('click', cancelRun);
