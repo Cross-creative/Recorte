@@ -127,12 +127,26 @@ body {
 .cardhead h2 { margin: 0; }
 
 .stage {
+  position: relative;
   background: #000;
   border-radius: 12px;
   overflow: hidden;
   display: flex;
   justify-content: center;
 }
+.audio-art {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: radial-gradient(circle at 50% 40%, #232744, #0b0c12 70%);
+  pointer-events: none;
+}
+.stage.audio { min-height: 180px; }
+.stage.audio video { height: 180px; opacity: 0; }
+.stage.audio .audio-art { display: flex; }
 .stage video { display: block; width: 100%; max-height: 360px; background: #000; object-fit: contain; cursor: pointer; }
 
 .transport, .toolbar {
@@ -218,6 +232,44 @@ body {
   cursor: pointer;
 }
 .clip.sel { outline: 2px solid var(--text); outline-offset: 1px; z-index: 2; }
+.clip.audio { background: color-mix(in srgb, var(--c) 22%, #14161d); }
+.wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.clip:not(.audio) .wave { height: 42%; background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  z-index: 3;
+  display: none;
+  cursor: ew-resize;
+  touch-action: none;
+  background: var(--text);
+  opacity: 0.85;
+}
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  border-radius: 2px;
+}
+.handle.l { left: 0; border-radius: 6px 0 0 6px; }
+.handle.r { right: 0; border-radius: 0 6px 6px 0; }
+.track:not(.cutting) .handle { display: block; }
+.track:not(.cutting) .clip { cursor: pointer; }
 .tiles { position: absolute; inset: 0; display: flex; }
 .tile { flex: none; height: 100%; background-size: cover; background-position: center; }
 .clip .label {
@@ -225,7 +277,7 @@ body {
   left: 0;
   right: 0;
   top: 0;
-  padding: 1px 6px;
+  padding: 1px 6px 1px 14px;
   font-size: 0.7rem;
   line-height: 1.5;
   color: #fff;
@@ -237,7 +289,7 @@ body {
 }
 .clip .x {
   position: absolute;
-  right: 3px;
+  right: 14px;
   bottom: 3px;
   width: 22px;
   height: 22px;
@@ -307,6 +359,29 @@ body {
 }
 
 .hint { margin: 10px 0 0; font-size: 0.85rem; }
+
+.trimbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tfield { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.tfield input {
+  width: 118px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.tfield input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tfield input.bad { border-color: var(--danger); }
 
 .btn {
   display: inline-flex;
