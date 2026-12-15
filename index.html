@@ -76,9 +76,12 @@
   <main id="editor" class="workspace" hidden>
     <section class="panel studio lockable">
       <div id="stage" class="stage">
-        <video id="player" playsinline preload="auto"></video>
-        <div class="audio-art" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <div id="frame" class="frame">
+          <div id="layers" class="layers"></div>
+          <div class="audio-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div id="outBadge" class="out-badge"></div>
         </div>
       </div>
 
@@ -110,29 +113,32 @@
         </div>
         <button id="splitBtn" class="btn small" type="button" data-i18n-title="split"><span data-i18n="splitShort"></span></button>
         <button id="deleteBtn" class="btn small" type="button" data-i18n-title="del"><span data-i18n="delShort"></span></button>
-        <button id="moveLeft" class="icon-btn" type="button" data-i18n-title="moveLeft"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button id="moveRight" class="icon-btn" type="button" data-i18n-title="moveRight"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button id="rippleBtn" class="btn small" type="button" data-i18n-title="rippleTip"><span data-i18n="rippleShort"></span></button>
         <button id="silenceBtn" class="btn small" type="button" data-i18n-title="silenceTip"><span data-i18n="silenceShort"></span></button>
         <span class="grow"></span>
         <button id="undoBtn" class="btn small" type="button" data-i18n-title="undo"><span data-i18n="undoShort"></span></button>
       </div>
 
       <div id="trimBar" class="trimbar" hidden>
+        <label class="tfield"><span data-i18n="trimAt"></span><input id="trimAt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
         <label class="tfield"><span data-i18n="trimStart"></span><input id="trimStart" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
         <button id="setStart" class="btn small" type="button" data-i18n-title="setStartTip"><span data-i18n="setStartShort"></span></button>
         <label class="tfield"><span data-i18n="trimEnd"></span><input id="trimEnd" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
         <button id="setEnd" class="btn small" type="button" data-i18n-title="setEndTip"><span data-i18n="setEndShort"></span></button>
       </div>
 
-      <div id="tlScroll" class="tl-scroll">
-        <div id="tlInner" class="tl-inner">
-          <div id="ruler" class="ruler"></div>
-          <div id="track" class="track cutting"></div>
-          <div id="guide" class="guide" hidden></div>
-          <div id="playhead" class="playhead"><div id="phHead" class="ph-head"></div></div>
+      <div class="tl-wrap">
+        <div id="laneHeads" class="lane-heads"></div>
+        <div id="tlScroll" class="tl-scroll">
+          <div id="tlInner" class="tl-inner">
+            <div id="ruler" class="ruler"></div>
+            <div id="track" class="track cutting"></div>
+            <div id="guide" class="guide" hidden></div>
+            <div id="playhead" class="playhead"><div id="phHead" class="ph-head"></div></div>
+          </div>
         </div>
       </div>
-      <p class="muted hint"><span data-i18n="hintShort"></span> <kbd>?</kbd></p>
+      <p class="muted hint"><span data-i18n="lanesHint"></span> <span class="hint-keys"><span data-i18n="hintShort"></span> <kbd>?</kbd></span></p>
     </section>
 
     <aside class="side">
@@ -181,14 +187,32 @@
               <option value="360">360p</option>
             </select>
           </div>
-          <div class="field" id="rowChannels" hidden>
+          <div class="field" id="rowAspect">
+            <label for="aspect" data-i18n="aspect"></label>
+            <select id="aspect">
+              <option value="auto" data-i18n="aAuto"></option>
+              <option value="16:9">16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="1:1">1:1</option>
+              <option value="4:3">4:3</option>
+              <option value="21:9">21:9</option>
+            </select>
+          </div>
+          <div class="field" id="rowFit">
+            <label for="fit" data-i18n="videoFit"></label>
+            <select id="fit">
+              <option value="contain" data-i18n="fitContain"></option>
+              <option value="cover" data-i18n="fitCover"></option>
+            </select>
+          </div>
+          <div class="field" id="rowChannels">
             <label for="channels" data-i18n="channels"></label>
             <select id="channels">
               <option value="2" data-i18n="chStereo"></option>
               <option value="1" data-i18n="chMono"></option>
             </select>
           </div>
-          <div class="field" id="rowVolume" hidden>
+          <div class="field" id="rowVolume">
             <label for="volume" data-i18n="volume"></label>
             <select id="volume">
               <option value="0.5">50%</option>
@@ -200,7 +224,7 @@
               <option value="3">300%</option>
             </select>
           </div>
-          <div class="field" id="rowFadeIn" hidden>
+          <div class="field" id="rowFadeIn">
             <label for="fadeIn" data-i18n="fadeIn"></label>
             <select id="fadeIn">
               <option value="0" data-i18n="fadeOff"></option>
@@ -211,7 +235,7 @@
               <option value="5">5 s</option>
             </select>
           </div>
-          <div class="field" id="rowFadeOut" hidden>
+          <div class="field" id="rowFadeOut">
             <label for="fadeOut" data-i18n="fadeOut"></label>
             <select id="fadeOut">
               <option value="0" data-i18n="fadeOff"></option>
