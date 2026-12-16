@@ -5,6 +5,9 @@ Site estático que corta vídeos e áudios direto no navegador com ffmpeg.wasm. 
 ## Recursos
 
 - Vídeos e áudios (MP4, WebM, MOV, MKV, MP3, WAV, OGG, M4A, FLAC, AAC, Opus e outros que o navegador leia).
+- Imagens (PNG, JPG, GIF, WebP) e textos (título, legenda e outros) como camadas: arraste na tela para posicionar e puxe um canto para redimensionar.
+- Painel de propriedades do trecho selecionado: volume, posição, largura, opacidade e, nos textos, fonte, tamanho, cores, contorno, fundo e alinhamento.
+- Biblioteca com abas: Mídia e Texto.
 - Até 4 faixas, como em um editor: cada faixa aceita vídeo ou som, a de cima fica na frente e os áudios se misturam.
 - Arraste os trechos no tempo e entre faixas (com encaixe nas bordas), arraste arquivos da lista para uma faixa, silencie ou oculte cada faixa.
 - Linha do tempo com forma de onda, tesoura (corta só a faixa clicada), dividir, apagar, apagar e fechar o espaço e desfazer.
